@@ -37,6 +37,9 @@ LIBS = mxml freetype png bz2 z db fat wiiuse bte ogc m
 
 MACHDEP = -g -DGEKKO -mrvl -mcpu=750 -meabi -mhard-float
 CFLAGS = $(MACHDEP) -Os -Wall -DBASE_ADDR=$(BASE_ADDR) $(DIR_INCLUDES:%=-I%)
+ifdef APPS_IOS
+CFLAGS += -DAPPS_IOS=$(APPS_IOS)
+endif
 # using -Os for the stub makes it dependent on libgcc
 CFLAGS_STUB = $(MACHDEP) -O2 -Wall -DBASE_ADDR=$(BASE_ADDR) $(DIR_INCLUDES:%=-I%)
 ASFLAGS = -D_LANGUAGE_ASSEMBLY -DHW_RVL
@@ -71,6 +74,13 @@ FILES_SRC = $(wildcard $(DIR_SRC)/*.c)
 FILES_SRC_OBJ = $(FILES_SRC:$(DIR_SRC)/%.c=$(DIR_BUILD)/%.o) \
 		$(DIR_BUILD)/$(TARGET_STUB)_bin.o $(BANNER_OBJ) \
 		$(FILES_PNG_OBJ) $(FILES_MO_OBJ) $(FILES_TTF_OBJ)
+
+# libogc's lwbt/l2cap.c with fixes (source/lwbt/l2cap.c): it defines every symbol of
+# libbte's l2cap.o, so that one isn't linked. Built with libogc's lwbt flags and includes.
+FILES_LWBT = $(wildcard $(DIR_SRC)/lwbt/*.c)
+FILES_SRC_OBJ += $(FILES_LWBT:$(DIR_SRC)/lwbt/%.c=$(DIR_BUILD)/lwbt_%.o)
+CFLAGS_LWBT = $(CFLAGS) -fno-strict-aliasing -Wno-unused-parameter -Wno-unused-variable \
+	-I$(DIR_SRC)/lwbt -I$(DEVKITPRO)/libogc/include/bte -I$(DEVKITPRO)/libogc/include/ogc/machine
 
 FILES_CHAN = $(DIR_CHAN)/nandloader.S
 FILES_CHAN_OBJ = $(DIR_BUILD)/nandloader.o $(FILES_SRC_OBJ)
@@ -174,6 +184,10 @@ $(DIR_BUILD)/%.o: $(DIR_STUB)/%.c
 $(DIR_BUILD)/%.o: $(DIR_STUB)/%.S
 	@echo $(@F)
 	@$(CC) $(ASFLAGS) -c $< -o $@
+
+$(DIR_BUILD)/lwbt_%.o: $(DIR_SRC)/lwbt/%.c
+	@echo $(@F)
+	@$(CC) $(CFLAGS_LWBT) -MMD -MP -MF $(@:%.o=%.d) -c $< -o $@
 
 $(DIR_BUILD)/%.o: $(DIR_SRC)/%.c
 	@echo $(@F)

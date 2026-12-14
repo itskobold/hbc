@@ -2,7 +2,7 @@
 #define _CONFIG_H_
 
 #define CHANNEL_VERSION_DATE 201611230000llu
-#define CHANNEL_VERSION_STR "1.1.3"
+#define CHANNEL_VERSION_STR "1.1.3-fakemote"
 
 //#define DEBUG_APP
 //#define DEBUG_STUB
@@ -49,9 +49,17 @@ void memstats(int reset);
 #define PREFERRED IOS_GetPreferredVersion()
 #define UNCHANGED IOS_GetVersion()
 
-#define MY_TITLEID 0x000100014f484243ull
+/* This fork replaces the official channel, so it keeps its title ID, 00010001-LULZ: what
+ * Priiloader's autoboot, loaders' "Homebrew Channel" buttons and apps' exit look for */
+#define MY_TITLEID 0x000100014c554c5aull
 #define STUB_LOAD_IOS_VERSION UNCHANGED
+/* The IOS apps are started on (make APPS_IOS=n): a cIOS with fakemote, so a Bluetooth
+ * DS4 is a Wii Remote in them too. Default: libogc's preferred IOS, as upstream. */
+#ifdef APPS_IOS
+#define APPS_IOS_VERSION APPS_IOS
+#else
 #define APPS_IOS_VERSION PREFERRED
+#endif
 
 #define VIEW_Z_ORIGIN -420
 
